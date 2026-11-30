@@ -45,10 +45,10 @@ cp -r ${ECL_WASM} wasm-ecl
 # git clone https://github.com/dkochmanski/slime.git
 popd
 
-# Apply WECL.patch (emcc -O3 -Oz, slime not embedded) to the upstream
-# make.sh before building. -p1 strips the a/ b/ prefixes of the diff.
-patch -p1 --batch -i "${WECL_SRC}/WECL.patch" ./make.sh
+# Apply WECL.patch before building:
+patch -p1 --batch -i "${WECL_SRC}/WECL.patch"
 grep -q 'emcc -O3 -Oz -flto -g0' make.sh
+grep -q 'ecl_decode_from_cstring' Code/wecl.c
 ./make.sh build
 
 ##### Prepare files for release
