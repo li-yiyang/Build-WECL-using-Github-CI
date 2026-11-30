@@ -19,4 +19,9 @@ or ~<script type="text/common-lisp" src="..."></script>~ to insert common
 lisp code directly into the web.
 
 * TODO Future
-Maybe some hack on [[https://fossil.turtleware.eu/wecl][WECL]] would help customize the pre-compiled libraries. 
+Maybe some hack on [[https://fossil.turtleware.eu/wecl][WECL]] would help customize the pre-compiled libraries.
+
+*NOTE*: currently applied patches:
++ removed slime in wecl wasm release
++ the =wecl.c= now convert the JS response string into lisp =string= rather than =base-string=,
+  this should fix unicode script reading in =text/common-lisp=
