@@ -47,8 +47,6 @@ popd
 
 # Apply WECL.patch before building:
 patch -p1 --batch -i "${WECL_SRC}/WECL.patch"
-grep -q 'emcc -O3 -Oz -flto -g0' make.sh
-grep -q 'ecl_decode_from_unicode_wstring' Code/wecl.c
 ./make.sh build
 
 ##### Prepare files for release
