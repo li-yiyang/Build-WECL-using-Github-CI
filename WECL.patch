@@ -33,7 +33,7 @@
 
 --- a/Code/wecl.c
 +++ b/Code/wecl.c
-@@ -16,5 +17,7 @@
+@@ -16,5 +16,7 @@
    char* result = js_eval_inner(cexpr);
    /* FIXME release the source string  */
 -  return ecl_cstring_to_base_string_or_nil(result);
@@ -41,8 +41,8 @@
 +  free(result);
 +  return text;
  }
-
-@@ -31,5 +34,7 @@
+ 
+@@ -31,5 +33,7 @@
    char *result = js_wait_inner(cexpr);
    /* FIXME release the source string  */
 -  return ecl_cstring_to_base_string_or_nil(result);
@@ -50,11 +50,12 @@
 +  free(result);
 +  return text;
  }
-
-@@ -66,8 +71,10 @@
+ 
+@@ -66,9 +70,11 @@
  /* js reference to lisp string */
  cl_object js_load_str(cl_object ref) {
-   const char *result = (const char *)EM_ASM_PTR({
+-  const char *result = (const char *)EM_ASM_PTR({
++  char *result = (char *)EM_ASM_PTR({
        const object = wecl_search_object($0);
        return object ? stringToNewUTF8(object.toString()) : object;
      }, ref->foreign.data);
@@ -63,8 +64,9 @@
 +  free(result);
 +  return text;
  }
-
-@@ -112,5 +119,7 @@
+ 
+@@ -111,7 +117,9 @@
+ 
  cl_object js_read() {
    char *result = js_read_inner();
 -  return ecl_cstring_to_base_string_or_nil(result);
@@ -72,3 +74,5 @@
 +  free(result);
 +  return text;
  }
+ 
+ /* Intermediate hacks */
