@@ -30,3 +30,58 @@
           --embed-file "script-loader.lisp" \
           libecl{,gc,gmp}.a wecl.c -I./ -o wecl.js
      popd
+
+--- a/Code/wecl.c
++++ b/Code/wecl.c
+@@ -1,3 +1,4 @@
++#include <string.h>
+ #include <stdio.h>
+ #include <emscripten.h>
+ #include <ecl/ecl.h>
+@@ -15,7 +16,9 @@
+     (ecl_null_terminated_base_string(expr));
+   char* result = js_eval_inner(cexpr);
+   /* FIXME release the source string  */
+-  return ecl_cstring_to_base_string_or_nil(result);
++  cl_object text = ecl_decode_from_cstring(result, -1, ECL_NIL);
++  free(result);
++  return text;
+ }
+
+ EM_ASYNC_JS(char *, js_wait_inner, (const char *cexpr), {
+@@ -30,7 +33,9 @@
+     (ecl_null_terminated_base_string(expr));
+   char *result = js_wait_inner(cexpr);
+   /* FIXME release the source string  */
+-  return ecl_cstring_to_base_string_or_nil(result);
++  cl_object text = ecl_decode_from_cstring(result, -1, ECL_NIL);
++  free(result);
++  return text;
+ }
+
+ /* Evals that allow JS and Lisp objects cross the call barrier. */
+@@ -65,10 +70,12 @@
+
+ /* js reference to lisp string */
+ cl_object js_load_str(cl_object ref) {
+       const object = wecl_search_object($0);
+       return object ? stringToNewUTF8(object.toString()) : object;
+     }, ref->foreign.data);
+-  return ecl_cstring_to_base_string_or_nil(result);
++  cl_object text = ecl_decode_from_cstring(result, -1, ECL_NIL);
++  free(result);
++  return text;
+ }
+
+ cl_object js_load_int(cl_object ref) {
+@@ -111,7 +118,9 @@
+
+ cl_object js_read() {
+   char *result = js_read_inner();
+-  return ecl_cstring_to_base_string_or_nil(result);
++  cl_object text = ecl_decode_from_cstring(result, -1, ECL_NIL);
++  free(result);
++  return text;
+ }
+
+ /* Intermediate hacks */
