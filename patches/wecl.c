@@ -11,7 +11,7 @@
 #include <emscripten.h>
 #include <ecl/ecl.h>
 
-#define wecl_cstring_to_string(cstring) cl_read_from_string(1, ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8")))
+#define wecl_cstring_to_string(cstring) ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"))
 
 /* Easy peasy evals */
 
