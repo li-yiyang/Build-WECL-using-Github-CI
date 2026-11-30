@@ -46,7 +46,8 @@ cp -r ${ECL_WASM} wasm-ecl
 popd
 
 # Apply WECL.patch before building:
-patch -p1 --batch -i "${WECL_SRC}/WECL.patch"
+cp ${WECL_SRC}/patches/make.sh make.sh
+cp ${WECL_SRC}/patches/wecl.c Code/wecl.c
 ./make.sh build
 
 ##### Prepare files for release
