@@ -33,11 +33,11 @@
 
 --- a/Code/wecl.c
 +++ b/Code/wecl.c
-@@ -16,5 +16,7 @@
+@@ -16,4 +16,6 @@
    char* result = js_eval_inner(cexpr);
    /* FIXME release the source string  */
 -  return ecl_cstring_to_base_string_or_nil(result);
-+  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8")));
++  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8"));
 +  free(result);
 +  return text;
  }
@@ -46,7 +46,7 @@
    char *result = js_wait_inner(cexpr);
    /* FIXME release the source string  */
 -  return ecl_cstring_to_base_string_or_nil(result);
-+  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8")));
++  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8"));
 +  free(result);
 +  return text;
  }
@@ -60,7 +60,7 @@
        return object ? stringToNewUTF8(object.toString()) : object;
      }, ref->foreign.data);
 -  return ecl_cstring_to_base_string_or_nil(result);
-+  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8")));
++  cl_object text = ecl_decode_from_cstring(result, -1, ecl_make_keyword("UTF-8"));
 +  free(result);
 +  return text;
  }
