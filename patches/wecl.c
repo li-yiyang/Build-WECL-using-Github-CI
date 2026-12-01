@@ -11,7 +11,11 @@
 #include <emscripten.h>
 #include <ecl/ecl.h>
 
-#define wecl_cstring_to_string(cstring) ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"))
+static cl_object wecl_cstring_to_string(const char *cstring) {
+  if (cstring == NULL) return ECL_NIL;
+  cl_object s = ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"));
+  return (s == OBJNULL) ? ECL_NIL : s;
+}
 
 /* Easy peasy evals */
 
@@ -26,10 +30,9 @@ cl_object js_eval(cl_object expr) {
     (ecl_null_terminated_base_string(expr));
   char* result = js_eval_inner(cexpr);
   /* FIXME release the source string  */
-  if (result == NULL)
-    return ECL_NIL;
-  else
-    return wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string(result);
+  free(result);
+  return res;
 }
 
 EM_ASYNC_JS(char *, js_wait_inner, (const char *cexpr), {
@@ -44,7 +47,9 @@ cl_object js_wait(cl_object expr) {
     (ecl_null_terminated_base_string(expr));
   char *result = js_wait_inner(cexpr);
   /* FIXME release the source string  */
-  return wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string(result);
+  free(result);
+  return res;
 }
 
 /* Evals that allow JS and Lisp objects cross the call barrier. */
@@ -125,7 +130,9 @@ EM_ASYNC_JS(char *, js_read_inner, (), {
 
 cl_object js_read() {
   char *result = js_read_inner();
-  return wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string(result);
+  free(result);
+  return res;
 }
 
 /* Intermediate hacks */
@@ -243,7 +250,7 @@ void wecl_boot() {
 }
 
 void wecl_eval (char *cstring) {
-  cl_eval(wecl_cstring_to_string(cstring));
+  cl_eval(cl_read_from_string(wecl_cstring_to_string(cstring)));
 }
 
 cl_fixnum wecl_call (cl_fixnum fun, char *args) {
