@@ -26,7 +26,7 @@ static cl_object wecl_cstring_to_string_or_nil(const char *s) {
   if (s == NULL)
     return ECL_NIL;
   else
-    return ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"));
+    return ecl_decode_from_cstring(s, -1, ecl_make_keyword("UTF-8"));
 }
 
 /* Easy peasy evals */
