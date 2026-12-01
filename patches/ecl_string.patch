@@ -1,0 +1,15 @@
+--- a/src/c/string.d
++++ b/src/c/string.d
+@@ -1024,9 +1024,9 @@
+   output_size = 0;
+   do {
+     output->base_string.fillp = output->base_string.dim;
+-    output_size += ecl_to_unsigned_integer(si_do_read_sequence(output, input_stream,
+-                                                               ecl_make_fixnum(output_size),
+-                                                               ecl_make_fixnum(output->base_string.dim)));
++    output_size = ecl_to_unsigned_integer(si_do_read_sequence(output, input_stream,
++                                                              ecl_make_fixnum(output_size),
++                                                              ecl_make_fixnum(output->base_string.dim)));
+     if (output_size < output->base_string.dim) {
+       break;
+     }

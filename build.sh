@@ -24,6 +24,12 @@ popd
 
 ##### Build the target version of ECL
 make distclean # removes build/ directory
+
+# patch ECL src/c/string.d
+# the ECL ext:octets-to-string buffer will grow and overflow,
+# this patch is used to fix the issue (maybe works? )
+git apply ${WECL_SRC}/patches/ecl_string.patch
+
 export ECL_WASM=${ECL_SRC}/ecl-wasm
 export ECL_TO_RUN=${ECL_HOST}/bin/ecl
 emconfigure ./configure --host=wasm32-unknown-emscripten --build=x86_64-pc-linux-gnu \
