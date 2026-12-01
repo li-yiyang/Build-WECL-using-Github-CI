@@ -54,6 +54,7 @@ popd
 # Apply WECL.patch before building:
 cp ${WECL_SRC}/patches/make.sh make.sh
 cp ${WECL_SRC}/patches/wecl.c Code/wecl.c
+cp ${WECL_SRC}/patches/wecl_packages.lisp Code/packages.lisp
 ./make.sh build
 
 ##### Prepare files for release
