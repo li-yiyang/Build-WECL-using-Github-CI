@@ -4,17 +4,29 @@
   original author: Daniel Kochmański
 
   What is patched:
-  + wecl_cstring_to_string(cstring) macro,
+  + wecl_cstring_to_string_or_nil(const char *s) function,
     used to resolve the cstring -> UTF8
  */
 #include <stdio.h>
 #include <emscripten.h>
 #include <ecl/ecl.h>
 
-static cl_object wecl_cstring_to_string(const char *cstring) {
-  if (cstring == NULL) return ECL_NIL;
-  cl_object s = ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"));
-  return (s == OBJNULL) ? ECL_NIL : s;
+/*
+  ref: ecl/src/c/string.d
+  cl_object
+  ecl_cstring_to_base_string_or_nil(const char *s)
+  {
+    if (s == NULL)
+      return ECL_NIL;
+    else
+      return ecl_make_simple_base_string(s,-1);
+  }
+ */
+static cl_object wecl_cstring_to_string_or_nil(const char *s) {
+  if (s == NULL)
+    return ECL_NIL;
+  else
+    return ecl_decode_from_cstring(cstring, -1, ecl_make_keyword("UTF-8"));
 }
 
 /* Easy peasy evals */
@@ -30,7 +42,7 @@ cl_object js_eval(cl_object expr) {
     (ecl_null_terminated_base_string(expr));
   char* result = js_eval_inner(cexpr);
   /* FIXME release the source string  */
-  cl_object res = wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string_or_nil(result);
   free(result);
   return res;
 }
@@ -47,7 +59,7 @@ cl_object js_wait(cl_object expr) {
     (ecl_null_terminated_base_string(expr));
   char *result = js_wait_inner(cexpr);
   /* FIXME release the source string  */
-  cl_object res = wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string_or_nil(result);
   free(result);
   return res;
 }
@@ -88,7 +100,7 @@ cl_object js_load_str(cl_object ref) {
       const object = wecl_search_object($0);
       return object ? stringToNewUTF8(object.toString()) : object;
     }, ref->foreign.data);
-  return wecl_cstring_to_string(result);
+  return wecl_cstring_to_string_or_nil(result);
 }
 
 cl_object js_load_int(cl_object ref) {
@@ -130,7 +142,7 @@ EM_ASYNC_JS(char *, js_read_inner, (), {
 
 cl_object js_read() {
   char *result = js_read_inner();
-  cl_object res = wecl_cstring_to_string(result);
+  cl_object res = wecl_cstring_to_string_or_nil(result);
   free(result);
   return res;
 }
@@ -250,7 +262,7 @@ void wecl_boot() {
 }
 
 void wecl_eval (char *cstring) {
-  cl_eval(cl_read_from_string(1, wecl_cstring_to_string(cstring)));
+  cl_eval(cl_read_from_string(1, wecl_cstring_to_string_or_nil(cstring)));
 }
 
 cl_fixnum wecl_call (cl_fixnum fun, char *args) {
