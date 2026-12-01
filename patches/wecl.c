@@ -250,7 +250,7 @@ void wecl_boot() {
 }
 
 void wecl_eval (char *cstring) {
-  cl_eval(cl_read_from_string(wecl_cstring_to_string(cstring)));
+  cl_eval(cl_read_from_string(1, wecl_cstring_to_string(cstring)));
 }
 
 cl_fixnum wecl_call (cl_fixnum fun, char *args) {
