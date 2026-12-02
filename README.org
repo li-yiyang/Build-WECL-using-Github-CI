@@ -18,6 +18,166 @@ use:
 or ~<script type="text/common-lisp" src="..."></script>~ to insert common
 lisp code directly into the web.
 
+** Exported API
+*** WECL/JS
+Lowlevel JS API:
+
++ =(js-eval EXPR)= *[Function]*
+
+  Return the JS value as string.
+
+  + =EXPR=: =string= of JS expression,
+    the result is converted as string =result.toString()=.
+
++ =(js-wait EXPR)= *[Function]*
+
+  Wait and return the JS result as string.
+
+  + =EXPR=: =string= of JS expression,
+    the result is evaluated as =await EXPR=,
+    the result is converted as string =result.text()=.
+
++ =(js-call EXPR)= *[Function]*
+
+  Return the JS =EXPR= as lisp object.
+
+  + =EXPR=: =string= of JS expression
+
++ =(js-load-str OBJ)= *[Function]*
+
++ =(js-load-int OBJ)= *[Function]*
+
++ =(js-save OBJ)= *[Function]*
+
++ =(js-drop OBJ)= *[Function]*
+
++ =(js-read)= *[Function]*
+
++ =(js-yield)= *[Function]*
+
++ =(js-sleep sleep)= *[Function]*
+
++ =(js-test arg1 arg2)= *[Function]*
+
++ =(js-show reference)= *[Function]*
+
++ =(js-mptr tag obj)= *[Function]*
+
+*** WECL/DOM
++ =(define-dom-class NAME* SUPERS &rest OPTIONS)= *[Macro]*
+
+  *Syntax*
+
+  #+begin_src lisp :eval no
+    (define-dom-class NAME ()
+      (:method (NAME RETURN)
+        ((ARG JS-FFI-TYPE)
+         ...)))
+
+    (define-dom-class (NAME &key constructor) (SUPER... )
+      (:method (NAME JS-FFI-TYPE-RETURN)
+        ((ARG JS-FFI-TYPE)
+         ...
+         &optional (ARG JS-FFI-TYPE))))
+  #+end_src
+
+*** WECL/IMPL
++ =(js-load-url url)= *[Function]*
+
++ =(js-load-txt txt)= *[Function]*
+
++ =(js-call* fmt &rest args)= *[Function]*
+
+  Like =wecl/js:js-call*= but call the JS scripts with JS error caught.
+
++ =(js-eval* fmt &rest args)= *[Function]*
+
+  Like =wecl/js:js-eval*= but call the JS scripts with JS error caught.
+
++ =(js-wait* fmt &rest args)= *[Function]*
+
+  Like =wecl/js:js-wait*= but call the JS scripts with JS error caught.
+
++ =(call-js-arg ARG TYPE)= *[Function]*
+
+  Format lisp value =ARG= into JS =TYPE=.
+
++ =(call-js-val ARG TYPE)= *[Function]*
+
+  Convert JS value =ARG= back into lisp value as =TYPE=.
+
++ =*js-console*= *[Variable]*
+
++ =(define-js-function name|(name &key js-expr type) arguments)= *[Macro]*
+
+  Define JS function as lisp function to call from lisp-side.
+  The =ARGUMENTS= syntax is JS lambda list, each element is =(NAME JS-FFI-TYPE)=.
+
+  *Example*:
+
+  #+begin_src lisp :eval no
+    (define-js-function (set-timeout-1 :js-expr "setTimeout" :type :fixnum)
+        ((callback     :js-ref)
+         (milliseconds :float)))
+  #+end_src
+
++ =(define-js-method (name &key js-expr type) arguments)= *[Macro]*
+
+  Define JS method as lisp function to call from lisp-side.
+
++ =(define-js-getter (name &key js-expr type) arguments)= *[Macro]*
+
+  Define JS method as lisp getter function to call from lisp-side.
+
++ =(define-js-setter (name &key js-expr type) ((OBJ OBJ-TYPE) (VAL VAL-TYPE)))= *[Macro]*
+
+  Define JS setter method as lisp function to call from lisp-side.
+
++ =(define-js-accessor (name &key js-expr type) ((OBJ OBJ-TYPE) (VAL VAL-TYPE)))= *[Macro]*
+
+  Define JS attribute as lisp accessor function to call from lisp-side.
+
++ =(define-js-constant (VALUE &key JS-EXPR TYPE))= *[Macro]*
+
+  Define constant link between lisp and javascript objects.
+
+  *Example*
+
+  #+begin_src lisp :eval no
+    (define-js-constant (nil :js-expr "undefined" :type :undefined))
+  #+end_src
+
++ =(define-js-variable (NAME &key JS-EXPR TYPE))= *[Macro]*
+
++ =(define-js-object (NAME &key JS-EXPR TYPE))= *[Macro]*
+
++ =(js-callback JS-DEF &optional ARGUMENTS &body BODY)= *[Macro]*
+
+  *Syntax*
+  + =(js-callback CALLBACK-NAME)=
+
+    Refer the callback function defined by =define-js-callback=.
+
+  + =(js-callback JS-FFI-RESULT ARGUMENTS &body BODY)=
+
+    Like =lambda-js-callback=, the =ARGUMENTS= is =(ARG JS-FFI-TYPE)= for each argument.
+
++ =(lambda-js-callback RETURN-TYPE ARGUMENTS &body BODY)= *[Macro]*
+
++ =(define-js-callback (NAME &key TYPE) ARGUMENTS &body BODY)= *[Macro]*
+
++ =(define-js-script (NAME &key JS-EXPR TYPE) ARGUMENTS &body BODY)= *[Macro]*
+
++ =(map-nodes nodes callback)= *[Function]*
+
++ =(wecl-lcall f a)= *[Function]*
+
++ =(wecl-lprep f)= *[Function]*
+
++ =(for-each self func)= *[Function]*
+
++ =[document]= *[Variable]*
+
 * TODO Future
 Maybe some hack on [[https://fossil.turtleware.eu/wecl][WECL]] would help customize the pre-compiled libraries.
 
